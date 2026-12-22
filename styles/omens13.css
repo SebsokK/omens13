@@ -2124,6 +2124,99 @@
   100% { transform: translateX(0); }
 }
 
+/* Taches de sang de la fiche (voir helpers/blood-stains.mjs). Le calque suit la
+   fiche sans jamais l'agrandir ni gêner les clics. "lighten" garde, pour chaque
+   point, la couleur la plus claire : le sang se voit sur le fond sombre, mais le
+   texte clair reste net par-dessus. */
+.omens13.character-sheet {
+  position: relative;
+}
+
+.omens13 .blood-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: lighten;
+}
+
+.omens13 .blood-stain {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  fill: #640a0c;
+}
+
+.omens13 .blood-stain .dry {
+  fill: #4c0708;
+}
+
+.omens13 .blood-stain.fresh {
+  animation: omens13-stain 0.35s calc(0s - var(--stain-age, 0ms)) cubic-bezier(0.15, 0.9, 0.3, 1.15) backwards;
+}
+
+.omens13 .blood-stain.fresh .drip {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: omens13-drip 2.6s calc(0.25s - var(--stain-age, 0ms)) cubic-bezier(0.2, 0.6, 0.3, 1) backwards;
+}
+
+@keyframes omens13-stain {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+}
+
+@keyframes omens13-drip {
+  from { transform: scaleY(0.1); }
+}
+
+/* Personnage mort : portrait en noir et blanc, barré d'un tampon. */
+.omens13 .sheet-header .portrait-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+.omens13.character-sheet.dead .portrait {
+  filter: grayscale(1) contrast(1.1) brightness(0.65);
+  border-color: #555;
+}
+
+.omens13 .death-stamp {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 60%;
+  transform: translate(-50%, -50%) rotate(-16deg);
+  padding: 0.15em 0.4em 0.05em;
+  border: 3px double currentColor;
+  border-radius: 3px;
+  font-family: "Epilogue", sans-serif;
+  font-weight: 700;
+  font-size: 1.15em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #e0262c;
+  background: rgba(12, 6, 6, 0.55);
+  pointer-events: none;
+}
+
+.omens13.character-sheet.just-died .portrait {
+  animation: omens13-portrait-death 1.6s calc(0s - var(--death-age, 0ms)) ease-in;
+}
+
+.omens13.character-sheet.just-died .death-stamp {
+  animation: omens13-stamp 0.3s calc(1.3s - var(--death-age, 0ms)) cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
+}
+
+@keyframes omens13-portrait-death {
+  from { filter: none; border-color: var(--o13-primary); }
+}
+
+@keyframes omens13-stamp {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(-16deg) scale(3.2); }
+}
+
 /* Dice Bag : un personnage au seuil de Blessures (mourant) pulse doucement. */
 .omens13 .character-row.dying {
   border-radius: 4px;
@@ -2141,6 +2234,10 @@
   .omens13-fresh .omens13.chat-card .die,
   .omens13-fresh .omens13.chat-card .die.wound,
   .omens13-fresh .omens13.chat-card .wound-banner,
+  .omens13 .blood-stain.fresh,
+  .omens13 .blood-stain.fresh .drip,
+  .omens13.character-sheet.just-died .portrait,
+  .omens13.character-sheet.just-died .death-stamp,
   .omens13 .character-row.dying {
     animation: none;
   }

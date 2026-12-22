@@ -30,6 +30,21 @@ Hooks.once("init", () => {
     default: { right: 16, bottom: 84 }
   });
 
+  // Taches de sang sur les fiches, au choix de chaque joueur.
+  game.settings.register(SYSTEM_ID, "bloodStains", {
+    name: "OMENS13.Settings.BloodStains",
+    hint: "OMENS13.Settings.BloodStainsHint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => {
+      for (const actor of game.actors.filter(a => a.type === "character")) {
+        for (const app of Object.values(actor.apps)) if (app.rendered) app.render();
+      }
+    }
+  });
+
   // --- Documents et DataModels ---
   CONFIG.Actor.documentClass = Omens13Actor;
   CONFIG.Actor.dataModels = {

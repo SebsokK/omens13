@@ -1,4 +1,4 @@
-<div class="omens13 character-sheet">
+<div class="omens13 character-sheet {{#if system.outOfStory}}dead{{/if}}">
 
   <div class="logo-banner">
     <img src="systems/omens13/assets/branding/logo-wordmark.png" alt="13 Omens" />
@@ -9,7 +9,10 @@
   </div>
 
   <header class="sheet-header">
-    <img class="portrait" src="{{actor.img}}" data-action="editImage" data-edit="img" alt="{{actor.name}}" />
+    <div class="portrait-wrap">
+      <img class="portrait" src="{{actor.img}}" data-action="editImage" data-edit="img" alt="{{actor.name}}" />
+      {{#if system.outOfStory}}<span class="death-stamp">{{localize "OMENS13.Sheet.DeathStamp"}}</span>{{/if}}
+    </div>
     <div class="header-fields">
       <div class="name-traits-row">
         <div class="name-traits-col">

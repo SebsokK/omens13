@@ -2,6 +2,11 @@
 
 *[Read in English](CHANGELOG.md)*
 
+## 0.5.0
+
+- **Taches de sang** : chaque Blessure laisse une tache de sang sur la fiche du personnage, toujours les mêmes pour un personnage donné. Elles disparaissent si la Blessure est retirée. Chaque joueur peut les désactiver dans les réglages du système.
+- **Mort** : quand un personnage meurt, son portrait passe en noir et blanc, barré d'un tampon « Deceased », et la fiche reste tachée.
+
 ## 0.4.0
 
 - **Demandes de Check** : l'Hôte peut demander un Check depuis le Dice Bag (personnages, Aspect, difficulté, Edges, Flaws, Facing Evil, Risky, sans danger). Les joueurs répondent depuis la carte de chat, avec les réglages de l'Hôte déjà appliqués.

@@ -1,6 +1,7 @@
 import { CORE_ASPECT_KEYS, RATINGS, RATING_TN } from "../helpers/constants.mjs";
 import { rollCheck } from "../dice/roll-check.mjs";
 import { postPerkCard } from "../dice/chat-card.mjs";
+import { bloodStainsEnabled, countStains, drawBloodStains } from "../helpers/blood-stains.mjs";
 import { promptStoryAspectLabels } from "../apps/story-aspects-dialog.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -46,6 +47,14 @@ export class Omens13CharacterSheet extends HandlebarsApplicationMixin(ActorSheet
 
   /** Perks et objets masqués affichés ? (non par défaut, à chaque ouverture) */
   #showHidden = { perks: false, gear: false };
+
+  /** État au rendu précédent, pour n'animer que ce qui vient de changer (null : fiche à peine ouverte). */
+  #lastStains = null;
+  #lastDead = null;
+
+  /** Dernière tache et mort : quand ont-elles eu lieu, et à partir de quel rang animer. */
+  #stained = { at: 0, from: 0 };
+  #diedAt = 0;
 
   get title() {
     return this.actor.name;
@@ -133,6 +142,30 @@ export class Omens13CharacterSheet extends HandlebarsApplicationMixin(ActorSheet
     this.#activatePerkFields();
     this.#activateAspectRowClicks();
     this.#activateGearInput();
+    this.#renderWoundEffects();
+  }
+
+  /** Une tache de sang par Blessure, et le tampon qui s'abat quand le personnage meurt. */
+  #renderWoundEffects() {
+    const sheet = this.element.querySelector(".character-sheet");
+    const { outOfStory } = this.actor.system;
+    const stains = countStains(this.actor.system);
+    const now = Date.now();
+    if (this.#lastStains !== null && stains > this.#lastStains) this.#stained = { at: now, from: this.#lastStains };
+    if (outOfStory && this.#lastDead === false) this.#diedAt = now;
+    this.#lastStains = stains;
+    this.#lastDead = outOfStory;
+
+    // La fiche peut être redessinée pendant l'animation (à la mort, elle l'est
+    // toujours deux fois) : on la reprend là où elle en était.
+    const stainAge = now - this.#stained.at;
+    if (bloodStainsEnabled()) {
+      drawBloodStains(sheet, this.actor.id, stains, stainAge < 3000 ? this.#stained.from : stains);
+    }
+    sheet.style.setProperty("--stain-age", `${stainAge}ms`);
+    const deathAge = now - this.#diedAt;
+    if (outOfStory && deathAge < 1700) sheet.classList.add("just-died");
+    sheet.style.setProperty("--death-age", `${deathAge}ms`);
   }
 
   /**

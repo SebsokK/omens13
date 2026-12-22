@@ -45,7 +45,12 @@
       "FacingEvilHint": "Le personnage affronte directement le mal : l'Hôte ajoute un dé Omen au Check, en plus des dés tirés du sac. Il compte comme un Flaw et doit être lancé.",
       "HarmlessHint": "Check sans danger : un dé Omen inférieur ou égal à l'Acte ne donne pas de Blessure, mais une Strain sur l'Aspect lancé."
     },
+    "Settings": {
+      "BloodStains": "Taches de sang sur les fiches",
+      "BloodStainsHint": "Chaque Blessure laisse une tache de sang sur la fiche du personnage. Ce réglage ne change que votre affichage."
+    },
     "Sheet": {
+      "DeathStamp": "Deceased",
       "CharacterTitle": "Fiche de personnage — 13 Omens",
       "Name": "Nom",
       "Traits": "Traits",

@@ -2,6 +2,11 @@
 
 *[Lire en français](CHANGELOG.fr.md)*
 
+## 0.5.0
+
+- **Blood stains**: each Wound leaves a blood stain on the character's sheet, always the same ones for a given character. They disappear if the Wound is removed. Each player can turn them off in the system settings.
+- **Death**: when a character dies, their portrait turns black and white and is stamped "Deceased", and the sheet stays stained.
+
 ## 0.4.0
 
 - **Check requests**: the Host can call for a Check from the Dice Bag (characters, Aspect, difficulty, Edges, Flaws, Facing Evil, Risky, Harmless). Players answer from the chat card, and the Host's settings are applied for them.
