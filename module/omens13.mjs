@@ -10,12 +10,13 @@ import { Omens13NpcSheet } from "./sheets/actor-npc-sheet.mjs";
 import { Omens13DiceBagApp } from "./apps/dice-bag-app.mjs";
 import { getOrCreateBourse, getBourseSync, cheatDeath, cheatDeathBlocker } from "./dice/bourse-engine.mjs";
 import { postCheatDeathCard } from "./dice/chat-card.mjs";
+import { activateCheckRequest, onRequestAnswered } from "./dice/check-request.mjs";
 
 Hooks.once("init", () => {
   console.log(`${SYSTEM_ID} | Initialisation du système 13 Omens`);
 
   const diceBagApp = new Omens13DiceBagApp();
-  game.omens13 = { getOrCreateBourse, diceBagApp, openDiceBag: () => diceBagApp.render(true) };
+  game.omens13 = { getOrCreateBourse, diceBagApp, openDiceBag: () => diceBagApp.render({ force: true }) };
 
   // Position du bouton flottant Dice Bag, PAR CLIENT (scope "client" : chaque
   // utilisateur/navigateur a la sienne). Deviner une position universelle en
@@ -100,7 +101,7 @@ Hooks.once("ready", async () => {
    */
   const tryOpenDiceBag = () => {
     if (getBourseSync()) {
-      game.omens13.diceBagApp.render(true);
+      game.omens13.diceBagApp.render({ force: true });
       return true;
     }
     return false;
@@ -345,7 +346,10 @@ Hooks.on("renderActorDirectory", (app, html) => {
  */
 function markOmensChatMessage(message, html) {
   const flags = message?.flags?.omens13;
-  if (!flags?.checkResult && !flags?.perkCard && !flags?.cheatDeathCard && !flags?.succumbCard && !flags?.sacrificeCard) return;
+  if (!flags?.checkResult && !flags?.checkRequest && !flags?.perkCard && !flags?.cheatDeathCard && !flags?.succumbCard && !flags?.sacrificeCard) return;
+  // Jet privé vu par quelqu'un d'autre : Foundry remplace la carte par un simple
+  // « a lancé des dés en privé », qui garde l'apparence normale du chat.
+  if (!message.isContentVisible) return;
   html.classList.add("omens13-chat-message");
   // Animations d'apparition (dés, Blessure) seulement pour les messages qui
   // viennent d'arriver, pas pour tout l'historique au chargement du monde.
@@ -412,7 +416,10 @@ function activateCheckCardCheatDeath(message, html) {
 Hooks.on("renderChatMessageHTML", (message, html) => {
   markOmensChatMessage(message, html);
   activateCheckCardCheatDeath(message, html);
+  activateCheckRequest(message, html);
 });
+
+Hooks.on("createChatMessage", message => onRequestAnswered(message));
 
 /**
  * Intégration Dice So Nice : deux presets forcés, Safe Dice (noir/blanc) et

@@ -8,7 +8,7 @@ export class Omens13PerkData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const fields = foundry.data.fields;
     return {
-      description: new fields.StringField({ required: false, blank: true, initial: "" }),
+      description: new fields.HTMLField({ required: false, blank: true, initial: "" }),
       // "Possédé" (32e itération : renommé conceptuellement, le champ reste
       // `selected` pour ne pas casser les données existantes) : coche cochée =
       // le joueur possède ce Perk. Contrôle aussi le tri d'affichage (les Perks

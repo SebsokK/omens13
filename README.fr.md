@@ -8,7 +8,7 @@
 
 > **Ce système a été entièrement conçu avec l'aide d'une IA** (Claude, Anthropic), sous la direction de SebsokK. Si ça vous pose un problème, personne ne vous oblige à l'utiliser.
 
-Système Foundry VTT V13/V14 pour le jeu de rôle d'horreur narratif **13 Omens** (Paizo Inc., preview PZO62000E / PZO64001E). Non affilié à Paizo Inc.
+Système Foundry VTT V14 pour le jeu de rôle d'horreur narratif **13 Omens** (Paizo Inc., preview PZO62000E / PZO64001E). Non affilié à Paizo Inc.
 
 ## Installation
 
@@ -20,7 +20,7 @@ https://raw.githubusercontent.com/SebsokK/omens13/main/system.json
 
 **À la main** : copiez le dossier `omens13/` dans `Data/systems/omens13` de vos données Foundry, redémarrez Foundry et créez un monde avec le système **13 Omens**.
 
-Compatible avec Foundry V13 et V14.
+Nécessite Foundry V14. Sous Foundry V13, restez sur la version 0.3.1.
 
 ## Fonctionnalités
 
@@ -40,12 +40,14 @@ Compatible avec Foundry V13 et V14.
 - Un objet intact donne un Edge, un objet cassé un Flaw.
 - Les dés sont tirés au hasard dans le sac commun, on garde les deux plus hauts ou les deux plus bas, et on compare au TN. Un dé Omen inférieur ou égal à l'Acte en cours inflige une Blessure (une seule par Check au maximum), ou une Strain sur un Check sans danger.
 - La carte de chat montre chaque dé (Safe ou Omen, tiré du sac ou ajouté par Facing Evil) ; le dé Omen qui blesse brille en rouge.
+- **L'Hôte peut demander un Check** (bouton du Dice Bag) : personnages, Aspect, difficulté, Edges et Flaws de la situation, Facing Evil, Risky ou sans danger. La carte de chat a un bouton par personnage ; un clic ouvre la fenêtre de Check avec les réglages de l'Hôte.
+- Les Checks suivent le **mode de visibilité choisi dans le chat de Foundry** (public, MJ, aveugle, soi-même).
 - Compatible **Dice So Nice** : dés Safe en noir et blanc, dés Omen en rouge.
 
 ### Le Dice Bag
 Un panneau flottant (bouton en forme de sac, ou **Ctrl+Maj+D**) partagé par toute la table :
 - les dés du sac (8 dés Safe, plus les dés Omen ajoutés par l'Hôte) et la Réserve de 13 dés Omen de l'Hôte ;
-- l'**Acte** en cours (Prologue, 1, 2, 3), réglé par l'Hôte ;
+- l'**Acte** en cours (Prologue, 1, 2, 3), réglé par l'Hôte, avec le nombre de dés Omen en jeu et un rappel quand le seuil de l'Acte suivant est atteint ;
 - les Blessures de chaque personnage, et les dés réellement posés devant lui.
 
 N'importe quel joueur peut tirer des dés, même si l'Hôte n'est pas connecté. Ajouter ou retirer des dés Omen, changer d'Acte et choisir les personnages sont réservés à l'Hôte.
@@ -74,7 +76,6 @@ Ces règles relèvent de la narration et ne sont pas automatisées : les conséq
 
 ## Limites connues
 
-- Pas encore de jet privé, réservé au MJ ou aveugle pour les Checks.
 - Les polices sont chargées depuis Google Fonts : hors ligne, Foundry utilise les polices du système.
 - Si un joueur ne voit pas un personnage dans le Dice Bag, donnez-lui au moins la permission Observateur sur ce personnage.
 

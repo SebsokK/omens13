@@ -41,8 +41,8 @@ export class Omens13CharacterData extends foundry.abstract.TypeDataModel {
 
     return {
       traits: new fields.StringField({ required: false, blank: true, initial: "" }),
-      goal: new fields.StringField({ required: false, blank: true, initial: "" }),
-      notes: new fields.StringField({ required: false, blank: true, initial: "" }),
+      goal: new fields.HTMLField({ required: false, blank: true, initial: "" }),
+      notes: new fields.HTMLField({ required: false, blank: true, initial: "" }),
 
       core: new fields.SchemaField(coreAspects),
       story: new fields.SchemaField(storyAspects),

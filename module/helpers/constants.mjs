@@ -42,6 +42,9 @@ export const DEFAULT_SAFE_DICE = 8;
 /** Nombre total de dés Omen existant dans le jeu (p.5/8) */
 export const TOTAL_OMEN_DICE = 13;
 
+/** Nombre de dés Omen en jeu qui ouvre chaque Acte, Prologue compris (p.24). */
+export const ACT_OMEN_THRESHOLDS = [0, 1, 5, 9];
+
 /** Seuils de Blessures avant Flaw permanent / mort-désespoir (p.9), pour un groupe de 4 personnages. */
 export const WOUND_FLAW_THRESHOLD = 3;
 export const WOUND_DEATH_THRESHOLD = 4;

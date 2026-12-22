@@ -1,4 +1,4 @@
-import { TOTAL_OMEN_DICE } from "../helpers/constants.mjs";
+import { ACT_OMEN_THRESHOLDS, TOTAL_OMEN_DICE } from "../helpers/constants.mjs";
 import {
   addOmenToBag,
   removeOmenFromBag,
@@ -15,6 +15,8 @@ import {
   getBourseSync
 } from "../dice/bourse-engine.mjs";
 import { postCheatDeathCard, postSuccumbCard } from "../dice/chat-card.mjs";
+import { postCheckRequest } from "../dice/check-request.mjs";
+import { promptCheckRequest } from "./check-request-dialog.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ApplicationV2 } = foundry.applications.api;
@@ -50,7 +52,8 @@ export class Omens13DiceBagApp extends HandlebarsApplicationMixin(ApplicationV2)
       succumb: Omens13DiceBagApp.#onSuccumb,
       resurrect: Omens13DiceBagApp.#onResurrect,
       newStory: Omens13DiceBagApp.#onNewStory,
-      chooseCharacters: Omens13DiceBagApp.#onChooseCharacters
+      chooseCharacters: Omens13DiceBagApp.#onChooseCharacters,
+      requestCheck: Omens13DiceBagApp.#onRequestCheck
     }
   };
 
@@ -106,7 +109,20 @@ export class Omens13DiceBagApp extends HandlebarsApplicationMixin(ApplicationV2)
     context.totalOmenDice = TOTAL_OMEN_DICE;
     context.reserve = reserve;
     context.characters = characters;
-    context.acts = [0, 1, 2, 3];
+
+    // Rythme de l'histoire (p.24) : les dés Omen en jeu sont tous ceux qui ne
+    // sont plus dans la Réserve. L'Acte reste changé à la main par l'Hôte, le
+    // panneau lui signale seulement que le seuil du suivant est atteint.
+    const inPlay = TOTAL_OMEN_DICE - reserve;
+    const nextAct = system.currentAct < 3 ? system.currentAct + 1 : null;
+    const actDue = nextAct !== null && inPlay >= ACT_OMEN_THRESHOLDS[nextAct];
+    const nextKey = nextAct === null ? "PaceFinal" : actDue ? "PaceDue" : "PaceNext";
+    context.pace = {
+      inPlay: game.i18n.format("OMENS13.Bourse.PaceInPlay", { count: inPlay, total: TOTAL_OMEN_DICE }),
+      next: game.i18n.format(`OMENS13.Bourse.${nextKey}`, { act: nextAct, count: ACT_OMEN_THRESHOLDS[nextAct] }),
+      due: actDue
+    };
+    context.acts = [0, 1, 2, 3].map(act => ({ act, active: act === system.currentAct, due: actDue && context.isGM && act === nextAct }));
 
     // 29e/30e itération : la boîte "DICE BAG" n'affiche que les dés RÉELLEMENT
     // présents dans le sac, sans emplacement vide — ni pour les Safe (capacité
@@ -123,7 +139,7 @@ export class Omens13DiceBagApp extends HandlebarsApplicationMixin(ApplicationV2)
   /** Ouvre le panneau s'il est fermé, le ferme sinon. */
   toggle() {
     if (this.rendered) this.close();
-    else this.render(true);
+    else this.render({ force: true });
   }
 
   static async #onAddOmen() {
@@ -257,6 +273,22 @@ export class Omens13DiceBagApp extends HandlebarsApplicationMixin(ApplicationV2)
       rejectClose: false
     });
     if (Array.isArray(participants)) await bourse.update({ "system.participants": participants });
+  }
+
+  /** Demande un Check à un ou plusieurs personnages (Hôte uniquement). */
+  static async #onRequestCheck() {
+    if (!game.user.isGM) {
+      ui.notifications.warn(game.i18n.localize("OMENS13.Bourse.HostOnly"));
+      return;
+    }
+    const participants = getBourseSync()?.system.participants ?? [];
+    const characters = participants.map(id => game.actors.get(id)).filter(a => a && !a.system.outOfStory);
+    if (!characters.length) {
+      ui.notifications.warn(game.i18n.localize("OMENS13.Bourse.NoParticipantsGM"));
+      return;
+    }
+    const request = await promptCheckRequest(characters);
+    if (request) await postCheckRequest(request);
   }
 
   /** Remet le sac et tous les personnages à zéro pour rejouer une histoire (Hôte uniquement). */

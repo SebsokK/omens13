@@ -2,6 +2,15 @@
 
 *[Read in English](CHANGELOG.md)*
 
+## 0.4.0
+
+- **Demandes de Check** : l'Hôte peut demander un Check depuis le Dice Bag (personnages, Aspect, difficulté, Edges, Flaws, Facing Evil, Risky, sans danger). Les joueurs répondent depuis la carte de chat, avec les réglages de l'Hôte déjà appliqués.
+- **Rythme** : le Dice Bag affiche le nombre de dés Omen en jeu et signale à l'Hôte quand le seuil de l'Acte suivant est atteint (p.24). L'Acte reste changé à la main.
+- **Checks privés** : les Checks suivent le mode de visibilité choisi dans le chat de Foundry (public, MJ, aveugle, soi-même).
+- **Foundry V14 est maintenant requis** (sous V13, restez sur la 0.3.1).
+- **Préparation des prochaines versions de Foundry** : les types d'Acteur et d'Item sont déclarés dans `system.json` au lieu de `template.json`, que Foundry abandonne. Les personnages existants ne sont pas affectés.
+- **Sécurité** : les textes riches (Objectif, Notes, descriptions des Perks) sont maintenant nettoyés par le serveur à l'enregistrement.
+
 ## 0.3.1
 
 - **Risky Check** (p.10) : nouvel interrupteur dans la fenêtre de Check, affiché **Risky** sur la carte de chat. L'Hôte annonce lui-même la conséquence d'un échec. Un Check ne peut pas être à la fois risqué et sans danger.

@@ -1,0 +1,30 @@
+<div class="omens13 chat-card check-request">
+  <div class="card-content">
+    <div class="request-title"><i class="fa-solid fa-hand-point-right"></i> {{localize "OMENS13.Request.CardTitle"}}</div>
+    <header class="check-header">
+      <h3>{{aspectLabel}}</h3>
+      <span class="tn">{{difficultyLabel}}</span>
+    </header>
+
+    {{#if (or risky harmless edges flaws facingEvilOmen)}}
+    <div class="modifiers-row">
+      {{#if risky}}<span class="mod risky"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "OMENS13.Chat.Risky"}}</span>{{/if}}
+      {{#if harmless}}<span class="mod"><i class="fa-solid fa-shield-heart"></i> {{localize "OMENS13.CheckDialog.Harmless"}}</span>{{/if}}
+      {{#if edges}}<span class="mod edge">{{localize "OMENS13.Chat.Edges"}} {{edges}}</span>{{/if}}
+      {{#if flaws}}<span class="mod flaw">{{localize "OMENS13.Chat.Flaws"}} {{flaws}}</span>{{/if}}
+      {{#if facingEvilOmen}}<span class="mod facing-evil"><i class="fa-solid fa-skull"></i> {{localize "OMENS13.Chat.FacingEvil"}}</span>{{/if}}
+    </div>
+    {{/if}}
+
+    <div class="request-buttons">
+      {{#each characters as |character|}}
+      <button type="button" class="check-request-btn" data-actor-id="{{character.id}}">
+        <img src="{{character.img}}" alt="" />
+        <span>{{character.name}}</span>
+        <i class="fa-solid fa-dice"></i>
+        <i class="fa-solid fa-check"></i>
+      </button>
+      {{/each}}
+    </div>
+  </div>
+</div>

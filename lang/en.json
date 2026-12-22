@@ -97,6 +97,16 @@
       "HideHiddenGear": "Collapse hidden items",
       "NpcTitle": "NPC sheet — 13 Omens"
     },
+    "Request": {
+      "Title": "Request a Check",
+      "Send": "Request",
+      "CardTitle": "The Host calls for a Check",
+      "Host": "Host",
+      "Hint": "The player picks their item and can add their own Edges. Flaws from Strain and Wounds are added automatically.",
+      "NoTarget": "Choose at least one character.",
+      "NoAspect": "{name} doesn't have the \"{aspect}\" Aspect on their sheet.",
+      "AlreadyDone": "This character has already answered this request."
+    },
     "StoryAspectsDialog": {
       "Title": "Story Aspects",
       "Hint": "Set the 5 Story Aspects for this scenario.",
@@ -118,6 +128,10 @@
       "ActHint1": "1 to 4 Omen Dice.",
       "ActHint2": "5 to 8 Omen Dice.",
       "ActHint3": "9 to 13 Omen Dice.",
+      "PaceInPlay": "{count} / {total} Omen Dice in play",
+      "PaceNext": "Act {act} from {count}",
+      "PaceDue": "Act {act} threshold reached",
+      "PaceFinal": "keep the 13th for the final scene",
       "SafeDice": "Safe Dice",
       "OmenDice": "Omen Dice",
       "DiceBagBox": "Dice Bag",

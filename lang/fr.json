@@ -97,6 +97,16 @@
       "HideHiddenGear": "Replier les objets masqués",
       "NpcTitle": "Fiche de PNJ — 13 Omens"
     },
+    "Request": {
+      "Title": "Demander un Check",
+      "Send": "Demander",
+      "CardTitle": "L'Hôte demande un Check",
+      "Host": "Hôte",
+      "Hint": "Le joueur choisit son objet et peut ajouter ses propres Edges. Les Flaws de Strain et de Blessures s'ajoutent automatiquement.",
+      "NoTarget": "Choisissez au moins un personnage.",
+      "NoAspect": "{name} n'a pas l'Aspect « {aspect} » sur sa fiche.",
+      "AlreadyDone": "Ce personnage a déjà répondu à cette demande."
+    },
     "StoryAspectsDialog": {
       "Title": "Aspects de l'Histoire",
       "Hint": "Définissez les 5 Aspects de l'Histoire pour ce scénario.",
@@ -118,6 +128,10 @@
       "ActHint1": "1 à 4 dés Omen.",
       "ActHint2": "5 à 8 dés Omen.",
       "ActHint3": "9 à 13 dés Omen.",
+      "PaceInPlay": "{count} / {total} dés Omen en jeu",
+      "PaceNext": "Acte {act} à partir de {count}",
+      "PaceDue": "seuil de l'Acte {act} atteint",
+      "PaceFinal": "garder le 13e pour la scène finale",
       "SafeDice": "Dés Safe",
       "OmenDice": "Dés Omen",
       "DiceBagBox": "Sac de dés",

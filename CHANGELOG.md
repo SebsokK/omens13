@@ -2,6 +2,15 @@
 
 *[Lire en français](CHANGELOG.fr.md)*
 
+## 0.4.0
+
+- **Check requests**: the Host can call for a Check from the Dice Bag (characters, Aspect, difficulty, Edges, Flaws, Facing Evil, Risky, Harmless). Players answer from the chat card, and the Host's settings are applied for them.
+- **Pacing**: the Dice Bag shows how many Omen Dice are in play and tells the Host when the next Act's threshold is reached (p.24). The Act is still changed by hand.
+- **Private Checks**: Checks follow the visibility mode selected in Foundry's chat (public, Gamemasters, blind, self).
+- **Foundry V14 is now required** (V13 users can stay on 0.3.1).
+- **Getting ready for the next Foundry versions**: actor and item types are declared in `system.json` instead of `template.json`, which Foundry is phasing out. Existing characters are not affected.
+- **Security**: rich text (Goal, Notes, Perk descriptions) is now cleaned by the server when saved.
+
 ## 0.3.1
 
 - **Risky Check** (p.10): new toggle in the Check window, shown as **Risky** on the chat card. The Host describes the consequence of a failure. A Check can't be both Risky and Harmless.

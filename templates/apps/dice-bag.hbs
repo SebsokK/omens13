@@ -11,9 +11,9 @@
   <section class="act-tracker">
     <h2>{{localize "OMENS13.Bourse.Act"}}</h2>
     <div class="act-buttons">
-      {{#each acts as |act|}}
-      <button type="button" class="act-button {{#if (eq act ../system.currentAct)}}active{{/if}}" data-action="setAct" data-act="{{act}}" {{#unless ../isGM}}disabled{{/unless}}>
-        {{#if act}}{{act}}{{else}}{{localize "OMENS13.Bourse.Prologue"}}{{/if}}
+      {{#each acts as |entry|}}
+      <button type="button" class="act-button {{#if entry.active}}active{{/if}} {{#if entry.due}}due{{/if}}" data-action="setAct" data-act="{{entry.act}}" {{#unless ../isGM}}disabled{{/unless}}>
+        {{#if entry.act}}{{entry.act}}{{else}}{{localize "OMENS13.Bourse.Prologue"}}{{/if}}
       </button>
       {{/each}}
     </div>
@@ -24,6 +24,7 @@
       {{else if (eq system.currentAct 3)}}{{localize "OMENS13.Bourse.ActHint3"}}
       {{/if}}
     </p>
+    <p class="pace {{#if pace.due}}due{{/if}}"><strong>{{pace.inPlay}}</strong> · {{pace.next}}</p>
     {{#if isGM}}
     <button type="button" class="new-story" data-action="newStory">
       <i class="fa-solid fa-arrow-rotate-left"></i> {{localize "OMENS13.Bourse.NewStory"}}
@@ -66,6 +67,11 @@
       <button type="button" class="edit-button" data-action="chooseCharacters" title="{{localize 'OMENS13.Bourse.ChooseCharacters'}}"><i class="fa-solid fa-users-gear"></i></button>
       {{/if}}
     </h2>
+    {{#if isGM}}
+    <button type="button" class="request-check" data-action="requestCheck">
+      <i class="fa-solid fa-hand-point-right"></i> {{localize "OMENS13.Request.Title"}}
+    </button>
+    {{/if}}
     <div class="character-list">
       {{#each characters as |character|}}
       <div class="character-entry">

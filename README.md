@@ -8,7 +8,7 @@
 
 > **This system was built entirely with AI assistance** (Claude, Anthropic), directed by SebsokK. If that's a problem for you, nobody's forcing you to use it.
 
-Foundry VTT V13/V14 system for the narrative horror RPG **13 Omens** (Paizo Inc., preview PZO62000E / PZO64001E). Not affiliated with Paizo Inc.
+Foundry VTT V14 system for the narrative horror RPG **13 Omens** (Paizo Inc., preview PZO62000E / PZO64001E). Not affiliated with Paizo Inc.
 
 ## Installation
 
@@ -20,7 +20,7 @@ https://raw.githubusercontent.com/SebsokK/omens13/main/system.json
 
 **By hand**: copy the `omens13/` folder into `Data/systems/omens13` of your Foundry user data, restart Foundry, and create a world with the **13 Omens** system.
 
-Compatible with Foundry V13 and V14.
+Requires Foundry V14. On Foundry V13, stay on version 0.3.1.
 
 ## Features
 
@@ -40,12 +40,14 @@ Compatible with Foundry V13 and V14.
 - An intact item gives an Edge, a broken one a Flaw.
 - Dice are drawn at random from the shared bag, the two highest or lowest are kept, and the result is compared to the TN. An Omen Die at or under the current Act causes a Wound (one per Check at most), or a Strain on a Harmless Check.
 - The chat card shows every die (Safe or Omen, from the bag or added by Facing Evil); the Omen Die that wounds glows red.
+- **The Host can request a Check** (Dice Bag button): characters, Aspect, difficulty, situational Edges and Flaws, Facing Evil, Risky or Harmless. The chat card has one button per character; clicking it opens the Check window with the Host's settings.
+- Checks follow the **visibility mode selected in Foundry's chat** (public, Gamemasters, blind, self).
 - **Dice So Nice** supported: Safe Dice in black and white, Omen Dice in red.
 
 ### The Dice Bag
 A floating panel (sack button, or **Ctrl+Shift+D**) shared by the whole table:
 - the dice in the bag (8 Safe Dice, plus the Omen Dice added by the Host) and the Host's Reserve of 13 Omen Dice;
-- the current **Act** (Prologue, 1, 2, 3), set by the Host;
+- the current **Act** (Prologue, 1, 2, 3), set by the Host, with the number of Omen Dice in play and a reminder when the next Act's threshold is reached;
 - the Wounds of each character, and the dice really sitting in front of them.
 
 Any player can draw dice, even when the Host is offline. Adding or removing Omen Dice, changing the Act and choosing the characters are Host-only.
@@ -74,7 +76,6 @@ These rules are narrative calls and are not automated: the consequences of a fai
 
 ## Known limitations
 
-- No private, GM-only or blind roll modes for Checks yet.
 - Fonts are loaded from Google Fonts: offline, Foundry falls back to system fonts.
 - If a player can't see a character in the Dice Bag, give them at least Observer permission on it.
 

@@ -1,7 +1,6 @@
 import { CORE_ASPECT_KEYS, RATINGS, RATING_TN } from "../helpers/constants.mjs";
-import { performCheck } from "../dice/bourse-engine.mjs";
-import { postCheckCard, postPerkCard, postSacrificeCard } from "../dice/chat-card.mjs";
-import { promptCheckOptions } from "../apps/check-dialog.mjs";
+import { rollCheck } from "../dice/roll-check.mjs";
+import { postPerkCard } from "../dice/chat-card.mjs";
 import { promptStoryAspectLabels } from "../apps/story-aspects-dialog.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -170,79 +169,44 @@ export class Omens13CharacterSheet extends HandlebarsApplicationMixin(ActorSheet
       {
         label: "OMENS13.Sheet.GearUse",
         icon: "fa-solid fa-dice",
-        onClick: target => this.#rollCheck({ gearIndex: indexOf(target) })
+        onClick: (event, target) => rollCheck(this.actor, { gearIndex: indexOf(target) })
       },
       {
         label: "OMENS13.Sheet.GearRename",
         icon: "fa-solid fa-pen",
-        onClick: target => this.#renameGear(indexOf(target))
+        onClick: (event, target) => this.#renameGear(indexOf(target))
       },
       {
         label: "OMENS13.Sheet.GearBreak",
         icon: "fa-solid fa-heart-crack",
         visible: target => !gearAt(target)?.broken,
-        onClick: target => this.#updateGear(gear => { gear[indexOf(target)].broken = true; })
+        onClick: (event, target) => this.#updateGear(gear => { gear[indexOf(target)].broken = true; })
       },
       {
         label: "OMENS13.Sheet.GearRepair",
         icon: "fa-solid fa-screwdriver-wrench",
         visible: target => !!gearAt(target)?.broken,
-        onClick: target => this.#updateGear(gear => { gear[indexOf(target)].broken = false; })
+        onClick: (event, target) => this.#updateGear(gear => { gear[indexOf(target)].broken = false; })
       },
       {
         label: "OMENS13.Sheet.GearHide",
         icon: "fa-solid fa-eye-slash",
         visible: target => !gearAt(target)?.hidden,
-        onClick: target => this.#updateGear(gear => { gear[indexOf(target)].hidden = true; })
+        onClick: (event, target) => this.#updateGear(gear => { gear[indexOf(target)].hidden = true; })
       },
       {
         label: "OMENS13.Sheet.GearShow",
         icon: "fa-solid fa-eye",
         visible: target => !!gearAt(target)?.hidden,
-        onClick: target => this.#updateGear(gear => { gear[indexOf(target)].hidden = false; })
+        onClick: (event, target) => this.#updateGear(gear => { gear[indexOf(target)].hidden = false; })
       },
       {
         label: "OMENS13.Sheet.GearDelete",
         icon: "fa-solid fa-trash",
-        onClick: target => this.#updateGear(gear => { gear.splice(indexOf(target), 1); })
+        onClick: (event, target) => this.#updateGear(gear => { gear.splice(indexOf(target), 1); })
       }
-    ].map(({ label, icon, visible = () => true, onClick }) => ({
-      // Foundry V14 lit label/visible/onClick, la V13 name/condition/callback.
-      label,
-      name: label,
-      icon: `<i class="${icon}"></i>`,
-      visible,
-      condition: visible,
-      onClick: (event, target) => onClick(target),
-      callback: target => onClick(target)
-    }));
+    ];
     new foundry.applications.ux.ContextMenu(this.element, ".gear-tag", entries, { jQuery: false, fixed: true });
-  }
-
-  /**
-   * Sacrifice héroïque (p.9) : montre les dés tirés (sans leur valeur) et
-   * demande au joueur s'il lance les dés ou s'il se sacrifie.
-   * @returns {Promise<boolean>} true si le joueur se sacrifie.
-   */
-  async #askSacrifice(dice) {
-    const loc = key => game.i18n.localize(key);
-    const pips = dice.map(d => `<span class="pip ${d.type} filled" title="${loc(`OMENS13.Chat.Die.${d.type}`)}"></span>`).join("");
-    const choice = await foundry.applications.api.DialogV2.wait({
-      classes: ["omens13"],
-      window: { title: loc("OMENS13.Sacrifice.Title") },
-      position: { width: 420 },
-      content: `<div class="omens13 sacrifice-dialog">
-        <p>${loc("OMENS13.Sacrifice.Drawn")}</p>
-        <div class="pip-row">${pips}</div>
-        <p class="hint">${game.i18n.format("OMENS13.Sacrifice.Hint", { name: foundry.utils.escapeHTML(this.actor.name) })}</p>
-      </div>`,
-      buttons: [
-        { action: "roll", label: loc("OMENS13.Sacrifice.Roll"), icon: "fa-solid fa-dice", default: true },
-        { action: "sacrifice", label: loc("OMENS13.Sacrifice.Sacrifice"), icon: "fa-solid fa-khanda", class: "sacrifice" }
-      ],
-      rejectClose: false
-    });
-    return choice === "sacrifice";
   }
 
   /** Copie l'équipement, applique `mutate` et enregistre. */
@@ -307,80 +271,12 @@ export class Omens13CharacterSheet extends HandlebarsApplicationMixin(ActorSheet
   /* -------------------------------------------- */
 
   static #onRollCheck(event, target) {
-    return this.#rollCheck({ aspectPath: `${target.dataset.group}.${target.dataset.key}` });
+    return rollCheck(this.actor, { aspectPath: `${target.dataset.group}.${target.dataset.key}` });
   }
 
   /** Clic sur un objet : Check avec cet objet (l'Aspect se choisit dans la fenêtre). */
   static #onUseGear(event, target) {
-    return this.#rollCheck({ gearIndex: Number(target.dataset.index) });
-  }
-
-  /**
-   * Prépare et lance un Check, depuis une ligne d'Aspect ou depuis un objet.
-   * La fenêtre permet de choisir l'Aspect et l'objet ; un objet intact ajoute
-   * un Edge, un objet cassé un Flaw (p.10), dans la limite de 2 chacun.
-   */
-  async #rollCheck({ aspectPath = null, gearIndex = null } = {}) {
-    const system = this.actor.system;
-    if (system.outOfStory) {
-      ui.notifications.warn(game.i18n.localize("OMENS13.Bourse.OutOfStory"));
-      return;
-    }
-
-    // Tous les Aspects, y compris ceux sans Notation : la fenêtre les affiche
-    // grisés (non jouables) plutôt que de les faire disparaître sans explication.
-    const aspects = [
-      ...CORE_ASPECT_KEYS.map(key => ({ group: "core", path: `core.${key}`, aspect: system.core[key], label: game.i18n.localize(`OMENS13.Aspect.${key}`) })),
-      ...Object.entries(system.story).map(([key, aspect]) => ({
-        group: "story", path: `story.${key}`, aspect, label: aspect.label || game.i18n.localize("OMENS13.Sheet.UnnamedAspect")
-      }))
-    ].map(({ group, path, aspect, label }) => ({ group, path, label, tn: RATING_TN[aspect.rating] ?? null, strained: aspect.strain }));
-    const rated = aspects.filter(a => a.tn != null);
-
-    // Depuis une ligne d'Aspect sans Notation, ou si aucun Aspect n'est noté.
-    if (!rated.length || (aspectPath && !rated.some(a => a.path === aspectPath))) {
-      ui.notifications.warn(game.i18n.localize("OMENS13.Sheet.NoRatingWarning"));
-      return;
-    }
-
-    const gearItem = system.gear[gearIndex];
-    const title = aspectPath
-      ? game.i18n.format("OMENS13.CheckDialog.Title", { aspect: rated.find(a => a.path === aspectPath).label })
-      : game.i18n.format("OMENS13.CheckDialog.Title", { aspect: gearItem?.name ?? "" });
-
-    const options = await promptCheckOptions({
-      aspects,
-      aspectPath: aspectPath ?? rated[0].path,
-      gear: system.gear,
-      gearIndex,
-      permanentFlaw: system.wounds.hasPermanentFlaw,
-      title
-    });
-    if (!options) return;
-
-    const aspect = aspects.find(a => a.path === options.aspectPath);
-    const gear = options.gearIndex == null ? null : system.gear[options.gearIndex];
-    const { gearIndex: _, aspectPath: chosenPath, ...checkOptions } = options;
-    if (gear) {
-      if (gear.broken) checkOptions.flaws = Math.min(2, checkOptions.flaws + 1);
-      else checkOptions.edges = Math.min(2, checkOptions.edges + 1);
-    }
-
-    const result = await performCheck({
-      actor: this.actor,
-      aspectLabel: aspect.label,
-      aspectPath: chosenPath,
-      baseTn: aspect.tn,
-      ...checkOptions,
-      askSacrifice: dice => this.#askSacrifice(dice)
-    });
-    if (result?.sacrifice) {
-      await postSacrificeCard(this.actor, aspect.label);
-      return;
-    }
-    if (result && gear) result.gear = { name: gear.name, broken: gear.broken };
-
-    await postCheckCard(result);
+    return rollCheck(this.actor, { gearIndex: Number(target.dataset.index) });
   }
 
   /**
@@ -407,7 +303,7 @@ export class Omens13CharacterSheet extends HandlebarsApplicationMixin(ActorSheet
 
   /** Ouvre la fiche du Perk pour modifier son nom, son image et sa description. */
   static #onEditPerk(event, target) {
-    this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId)?.sheet.render(true);
+    this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId)?.sheet.render({ force: true });
   }
 
   /**

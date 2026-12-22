@@ -4,14 +4,46 @@ import { getBourseSync, omenReserve } from "../dice/bourse-engine.mjs";
 const { escapeHTML } = foundry.utils;
 
 /** Sélecteur à boutons (0/1/2) adossé à un champ caché qui porte la valeur. */
-function segmented(name, values, value = 0) {
+export function segmented(name, values, value = 0) {
   const buttons = values.map(v => `<button type="button" data-value="${v}" class="${v === value ? "active" : ""}">${v}</button>`).join("");
   return `<div class="segmented" data-name="${name}"><input type="hidden" name="${name}" value="${value}" />${buttons}</div>`;
 }
 
 /** Interrupteur (case à cocher affichée comme un bouton), avec une info-bulle. */
-function toggle(name, label, icon, hint, disabled = false) {
-  return `<label class="toggle-pill" title="${escapeHTML(hint)}"><input type="checkbox" name="${name}" ${disabled ? "disabled" : ""} /><i class="${icon}"></i> ${label}</label>`;
+function toggle(name, label, icon, hint, { disabled = false, checked = false } = {}) {
+  const state = `${checked ? "checked" : ""} ${disabled ? "disabled" : ""}`;
+  return `<label class="toggle-pill" title="${escapeHTML(hint)}"><input type="checkbox" name="${name}" ${state} /><i class="${icon}"></i> ${label}</label>`;
+}
+
+/**
+ * Interrupteurs Facing Evil (impossible si la Réserve de l'Hôte est vide), Risky
+ * et Harmless. Avec une demande de l'Hôte, seuls ceux qu'il a choisis sont
+ * affichés, verrouillés.
+ */
+export function checkToggles(request = null) {
+  const loc = key => game.i18n.localize(`OMENS13.CheckDialog.${key}`);
+  const bourse = getBourseSync();
+  const reserveEmpty = !!bourse && omenReserve(bourse) <= 0;
+  const pills = [
+    ["facingEvilOmen", "FacingEvil", "fa-solid fa-skull", reserveEmpty ? "FacingEvilNoReserve" : "FacingEvilHint", reserveEmpty],
+    ["risky", "Risky", "fa-solid fa-triangle-exclamation", "RiskyHint", false],
+    ["harmless", "Harmless", "fa-solid fa-shield-heart", "HarmlessHint", false]
+  ]
+    .filter(([name]) => !request || request[name])
+    .map(([name, label, icon, hint, disabled]) =>
+      toggle(name, loc(label), icon, loc(hint), request ? { disabled: true, checked: true } : { disabled }));
+  return pills.length ? `<div class="toggles">${pills.join("")}</div>` : "";
+}
+
+/** Boutons 0/1/2, et exclusion entre Risky et Harmless. */
+export function activateCheckForm(form) {
+  const { risky, harmless } = form.elements;
+  risky?.addEventListener("change", () => { if (risky.checked && harmless) harmless.checked = false; });
+  harmless?.addEventListener("change", () => { if (harmless.checked && risky) risky.checked = false; });
+  form.addEventListener("click", event => {
+    const button = event.target.closest(".segmented button");
+    if (button && !button.disabled) setSegmented(button.closest(".segmented"), Number(button.dataset.value));
+  });
 }
 
 /** Sélectionne une valeur d'un sélecteur à boutons. */
@@ -38,25 +70,31 @@ function setSegmented(group, value) {
  * @param {{name: string, broken: boolean}[]} [options.gear=[]]  Équipement du personnage.
  * @param {number|null} [options.gearIndex=null]  Objet présélectionné.
  * @param {boolean} [options.permanentFlaw=false]  Le personnage a 3 Blessures ou plus.
+ * @param {object|null} [options.request=null]  Demande de l'Hôte : son Aspect, sa difficulté et ses
+ *   interrupteurs sont imposés ; ses Flaws sont un minimum, ses Edges une proposition.
  * @param {string} options.title          Titre de la fenêtre.
  * @returns {Promise<object|null>} null si annulé.
  */
-export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearIndex = null, permanentFlaw = false, title } = {}) {
+export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearIndex = null, permanentFlaw = false, request = null, title } = {}) {
   const { DialogV2 } = foundry.applications.api;
+  if (request) aspects = aspects.filter(a => a.path === aspectPath);
   const loc = key => game.i18n.localize(key);
 
   // Deux groupes (Fondamentaux / Histoire) ; un Aspect sans Notation reste
   // visible mais n'est pas sélectionnable.
   const aspectOptions = ["core", "story"].map(group => {
-    const options = aspects.filter(a => a.group === group).map(a => a.tn == null
+    const inGroup = aspects.filter(a => a.group === group);
+    if (!inGroup.length) return "";
+    const options = inGroup.map(a => a.tn == null
       ? `<option value="${a.path}" disabled>${escapeHTML(a.label)} — ${loc("OMENS13.CheckDialog.NoRating")}</option>`
       : `<option value="${a.path}" ${a.path === aspectPath ? "selected" : ""}>${escapeHTML(a.label)} — TN ${a.tn}</option>`
     ).join("");
     return `<optgroup label="${loc(group === "core" ? "OMENS13.Sheet.CoreAspects" : "OMENS13.Sheet.StoryAspects")}">${options}</optgroup>`;
   }).join("");
 
-  const difficultyOptions = DIFFICULTIES.map(d =>
-    `<option value="${d}" ${d === "average" ? "selected" : ""}>${loc(`OMENS13.Difficulty.${d}`)}</option>`
+  const difficulty = request?.difficulty ?? "average";
+  const difficultyOptions = DIFFICULTIES.filter(d => !request || d === difficulty).map(d =>
+    `<option value="${d}" ${d === difficulty ? "selected" : ""}>${loc(`OMENS13.Difficulty.${d}`)}</option>`
   ).join("");
 
   const gearOptions = [`<option value="">${loc("OMENS13.CheckDialog.NoGear")}</option>`]
@@ -67,9 +105,6 @@ export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearI
       return `<option value="${i}" ${i === gearIndex ? "selected" : ""}>${escapeHTML(g.name)} (${effect})</option>`;
     }))
     .join("");
-
-  const bourse = getBourseSync();
-  const reserveEmpty = !!bourse && omenReserve(bourse) <= 0;
 
   const content = `
     <div class="omens13 check-dialog">
@@ -90,17 +125,13 @@ export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearI
       </div>` : ""}
       <div class="form-group">
         <label>${loc("OMENS13.CheckDialog.Edges")}</label>
-        ${segmented("edges", [0, 1, 2])}
+        ${segmented("edges", [0, 1, 2], request?.edges ?? 0)}
       </div>
       <div class="form-group">
         <label>${loc("OMENS13.CheckDialog.Flaws")}</label>
         ${segmented("flaws", [0, 1, 2])}
       </div>
-      <div class="toggles">
-        ${toggle("facingEvilOmen", loc("OMENS13.CheckDialog.FacingEvil"), "fa-solid fa-skull", loc(reserveEmpty ? "OMENS13.CheckDialog.FacingEvilNoReserve" : "OMENS13.CheckDialog.FacingEvilHint"), reserveEmpty)}
-        ${toggle("risky", loc("OMENS13.CheckDialog.Risky"), "fa-solid fa-triangle-exclamation", loc("OMENS13.CheckDialog.RiskyHint"))}
-        ${toggle("harmless", loc("OMENS13.CheckDialog.Harmless"), "fa-solid fa-shield-heart", loc("OMENS13.CheckDialog.HarmlessHint"))}
-      </div>
+      ${checkToggles(request)}
     </div>
   `;
 
@@ -108,7 +139,7 @@ export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearI
   // sous le minimum sont désactivés.
   const syncAspect = form => {
     const aspect = aspects.find(a => a.path === form.elements.aspectPath.value);
-    const minFlaws = Math.min(2, (aspect?.strained ? 1 : 0) + (permanentFlaw ? 1 : 0));
+    const minFlaws = Math.min(2, (aspect?.strained ? 1 : 0) + (permanentFlaw ? 1 : 0) + (request?.flaws ?? 0));
     const flaws = form.querySelector(".segmented[data-name=flaws]");
     for (const b of flaws.querySelectorAll("button")) b.disabled = Number(b.dataset.value) < minFlaws;
     setSegmented(flaws, Math.max(Number(flaws.querySelector("input").value) || 0, minFlaws));
@@ -126,14 +157,7 @@ export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearI
       const form = dialog.element.querySelector("form");
       syncAspect(form);
       form.elements.aspectPath.addEventListener("change", () => syncAspect(form));
-      // Un Check ne peut pas être à la fois risqué et sans danger.
-      const { risky, harmless } = form.elements;
-      risky.addEventListener("change", () => { if (risky.checked) harmless.checked = false; });
-      harmless.addEventListener("change", () => { if (harmless.checked) risky.checked = false; });
-      form.addEventListener("click", event => {
-        const button = event.target.closest(".segmented button");
-        if (button && !button.disabled) setSegmented(button.closest(".segmented"), Number(button.dataset.value));
-      });
+      activateCheckForm(form);
     },
     buttons: [
       {
@@ -149,9 +173,10 @@ export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearI
             gearIndex: data.gearIndex === "" || data.gearIndex == null ? null : Number(data.gearIndex),
             edges: Number(data.edges) || 0,
             flaws: Number(data.flaws) || 0,
-            facingEvilOmen: data.facingEvilOmen ? 1 : 0,
-            harmless: !!data.harmless,
-            risky: !!data.risky
+            // Interrupteurs verrouillés : absents des données du formulaire.
+            facingEvilOmen: (request ?? data).facingEvilOmen ? 1 : 0,
+            harmless: !!(request ?? data).harmless,
+            risky: !!(request ?? data).risky
           };
         }
       },

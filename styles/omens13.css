@@ -1749,6 +1749,90 @@
 }
 
 /* Outils de l'Hôte pour rejouer une histoire. */
+.omens13 .act-button.due {
+  border-color: var(--o13-danger);
+  animation: omens13-act-due 1.6s ease-in-out infinite;
+}
+
+@keyframes omens13-act-due {
+  50% { box-shadow: 0 0 8px 1px var(--o13-danger); }
+}
+
+.omens13 .pace {
+  margin: 0.3em 0 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75em;
+  color: var(--o13-text-muted);
+}
+
+.omens13 .pace.due {
+  color: var(--o13-danger);
+}
+
+.omens13 .request-check {
+  width: 100%;
+  margin-bottom: 0.5em;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8em;
+}
+
+.omens13 .request-targets {
+  margin-bottom: 0.8em;
+}
+
+/* Carte de chat d'une demande de Check de l'Hôte. */
+.omens13.chat-card .request-title {
+  margin-bottom: 0.3em;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75em;
+  text-transform: uppercase;
+  color: var(--o13-text-muted);
+}
+
+.omens13.chat-card .request-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  margin-top: 0.5em;
+}
+
+.omens13.chat-card .check-request-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 100%;
+  height: auto;
+  min-height: 32px;
+  padding: 3px 8px;
+}
+
+.omens13.chat-card .check-request-btn img {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border: none;
+  border-radius: 50%;
+}
+
+.omens13.chat-card .check-request-btn span {
+  flex: 1;
+  text-align: left;
+}
+
+.omens13.chat-card .check-request-btn .fa-check,
+.omens13.chat-card .check-request-btn.done .fa-dice {
+  display: none;
+}
+
+.omens13.chat-card .check-request-btn.done .fa-check {
+  display: inline;
+}
+
+.omens13.chat-card .check-request-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .omens13 .new-story {
   width: 100%;
   margin-top: 0.4em;
@@ -1914,6 +1998,10 @@
 .omens13 .toggle-pill:has(input:disabled) {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.omens13 .toggle-pill:has(input:checked:disabled) {
+  opacity: 1;
 }
 
 .omens13 .toggle-pill input {

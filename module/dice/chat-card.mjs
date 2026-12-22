@@ -1,8 +1,33 @@
 /**
- * Construit et publie la carte de chat décrivant le résultat d'un Check.
- * @param {object} result  L'objet renvoyé par performCheck().
+ * Mode de visibilité choisi dans le chat de Foundry (public, MJ, aveugle, soi-même).
+ * Le mode "en personnage" est ramené à public : il afficherait la carte dans
+ * une bulle au-dessus du token.
  */
-export async function postCheckCard(result) {
+function currentMessageMode() {
+  const mode = game.settings.get("core", "messageMode");
+  return mode === "ic" ? "public" : mode;
+}
+
+/** Ce personnage a-t-il déjà répondu à cette demande de Check de l'Hôte ? */
+export function isRequestAnswered(requestId, actorId) {
+  return game.messages.some(m => {
+    const flags = m.flags?.omens13;
+    return flags?.requestId === requestId && flags.requestActorId === actorId;
+  });
+}
+
+/** Flags reliant une carte de résultat à la demande de l'Hôte (voir check-request.mjs). */
+function requestFlags(requestId, actor) {
+  return requestId ? { requestId, requestActorId: actor.id } : {};
+}
+
+/**
+ * Construit et publie la carte de chat décrivant le résultat d'un Check, dans le
+ * mode de visibilité choisi dans le chat.
+ * @param {object} result  L'objet renvoyé par performCheck().
+ * @param {string|null} [requestId]  Demande de l'Hôte à laquelle ce Check répond.
+ */
+export async function postCheckCard(result, requestId = null) {
   if (!result) return;
 
   const { renderTemplate } = foundry.applications.handlebars;
@@ -29,6 +54,7 @@ export async function postCheckCard(result) {
     sound: CONFIG.sounds.dice,
     flags: {
       omens13: {
+        ...requestFlags(requestId, result.actor),
         checkResult: {
           outcome: result.outcome,
           risky: result.risky,
@@ -47,7 +73,7 @@ export async function postCheckCard(result) {
         }
       }
     }
-  });
+  }, { messageMode: currentMessageMode() });
 }
 
 /**
@@ -146,7 +172,7 @@ export async function postSuccumbCard(actor) {
  * Carte de chat d'un Sacrifice héroïque (p.9) : réussite automatique, le
  * personnage quitte l'histoire. Même gabarit que la carte de Cheat Death.
  */
-export async function postSacrificeCard(actor, aspectLabel) {
+export async function postSacrificeCard(actor, aspectLabel, requestId = null) {
   if (!actor) return;
 
   const { renderTemplate } = foundry.applications.handlebars;
@@ -158,6 +184,6 @@ export async function postSacrificeCard(actor, aspectLabel) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content,
-    flags: { omens13: { sacrificeCard: true } }
+    flags: { omens13: { sacrificeCard: true, ...requestFlags(requestId, actor) } }
   });
 }
