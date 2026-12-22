@@ -2,6 +2,14 @@
 
 *[Lire en français](CHANGELOG.fr.md)*
 
+## 0.3.1
+
+- **Risky Check** (p.10): new toggle in the Check window, shown as **Risky** on the chat card. The Host describes the consequence of a failure. A Check can't be both Risky and Harmless.
+- **Facing Evil** (p.8): the Omen Die added by the Host now goes into the bag after the Check, unless it becomes a Wound (it used to go back to the Reserve). It can no longer be added when the Reserve is empty, and it counts towards the maximum of 2 Flaws.
+- **Dice Bag**: a change made to the bag while a player is deciding on a Valiant Sacrifice is no longer overwritten by their Check.
+- **Gear**: the right-click menu now supports Foundry V13 as well as V14.
+- **Story Aspects window**: uses the system's theme.
+
 ## 0.3.0
 
 - **NPC sheet**: new NPC actor type, mainly to place a token with a portrait. Portrait (same size as the character sheet's, also used for the token while it hasn't been customised), name, role, goal, and a full-page Notes block. NPCs don't appear in the Dice Bag.

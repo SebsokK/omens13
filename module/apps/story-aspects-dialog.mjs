@@ -1,11 +1,3 @@
-function escapeAttr(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
 /**
  * Boîte de dialogue permettant de définir en un seul endroit les 5 libellés
  * des Story Aspects (ils changent à chaque histoire, contrairement aux Core
@@ -18,24 +10,26 @@ function escapeAttr(str) {
  */
 export async function promptStoryAspectLabels({ current = [] } = {}) {
   const { DialogV2 } = foundry.applications.api;
+  const { escapeHTML } = foundry.utils;
 
   const rows = current
     .map((label, i) => `
       <div class="form-group">
         <label>${game.i18n.format("OMENS13.StoryAspectsDialog.Slot", { n: i + 1 })}</label>
-        <input type="text" name="label${i}" value="${escapeAttr(label)}" placeholder="${escapeAttr(game.i18n.localize("OMENS13.Sheet.UnnamedAspect"))}" />
+        <input type="text" name="label${i}" value="${escapeHTML(label)}" placeholder="${escapeHTML(game.i18n.localize("OMENS13.Sheet.UnnamedAspect"))}" />
       </div>
     `)
     .join("");
 
   const content = `
-    <form class="omens13 story-aspects-dialog">
+    <div class="omens13 story-aspects-dialog">
       <p class="hint">${game.i18n.localize("OMENS13.StoryAspectsDialog.Hint")}</p>
       ${rows}
-    </form>
+    </div>
   `;
 
   return DialogV2.wait({
+    classes: ["omens13"],
     window: { title: game.i18n.localize("OMENS13.StoryAspectsDialog.Title") },
     content,
     buttons: [
@@ -45,7 +39,7 @@ export async function promptStoryAspectLabels({ current = [] } = {}) {
         icon: "fa-solid fa-check",
         default: true,
         callback: (event, button) => {
-          const fd = new FormDataExtended(button.form);
+          const fd = new foundry.applications.ux.FormDataExtended(button.form);
           const data = fd.object;
           return current.map((_, i) => String(data[`label${i}`] ?? "").trim());
         }

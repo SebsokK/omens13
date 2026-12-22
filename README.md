@@ -35,7 +35,7 @@ Compatible with Foundry V13 and V14.
 - A light sheet to put an NPC on the scene: portrait (also used for the token), name, role, goal, and a page of notes. NPCs don't make Checks and don't appear in the Dice Bag.
 
 ### Checks
-- The Check window lets you choose the **Aspect**, the **difficulty**, the **item used**, **Edges and Flaws** (0/1/2 buttons), and two toggles: **Facing Evil** (the Host adds an Omen Die to the Check) and **Harmless Check**.
+- The Check window lets you choose the **Aspect**, the **difficulty**, the **item used**, **Edges and Flaws** (0/1/2 buttons), and three toggles: **Facing Evil** (the Host adds an Omen Die to the Check), **Risky Check** (shown on the chat card; the Host describes the consequence of a failure) and **Harmless Check**.
 - Mandatory Flaws are applied for you: Strained Aspect, and 3 Wounds or more (a separate source).
 - An intact item gives an Edge, a broken one a Flaw.
 - Dice are drawn at random from the shared bag, the two highest or lowest are kept, and the result is compared to the TN. An Omen Die at or under the current Act causes a Wound (one per Check at most), or a Strain on a Harmless Check.
@@ -70,7 +70,7 @@ Any player can draw dice, even when the Host is offline. Adding or removing Omen
 
 ## Left to the Host
 
-These rules are narrative calls and are not automated: **Valiant Sacrifice**, **Risky Checks** (Strain, lost Gear or Perk on a failure), the free Strain removal for groups of 3, Borrowed Time and Lingering Spirits.
+These rules are narrative calls and are not automated: the consequences of a failed **Risky Check** (Strain, lost Gear or Perk), the free Strain removal for groups of 3, Borrowed Time and Lingering Spirits.
 
 ## Known limitations
 

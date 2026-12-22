@@ -35,7 +35,7 @@ Compatible avec Foundry V13 et V14.
 - Une fiche légère pour mettre un PNJ en scène : portrait (repris pour le token), nom, rôle, objectif et une page de notes. Les PNJ ne font pas de Check et n'apparaissent pas dans le Dice Bag.
 
 ### Les Checks
-- La fenêtre de Check permet de choisir l'**Aspect**, la **difficulté**, l'**objet utilisé**, les **Edges et Flaws** (boutons 0/1/2), et deux interrupteurs : **Facing Evil** (l'Hôte ajoute un dé Omen au Check) et **Check sans danger** (Harmless).
+- La fenêtre de Check permet de choisir l'**Aspect**, la **difficulté**, l'**objet utilisé**, les **Edges et Flaws** (boutons 0/1/2), et trois interrupteurs : **Facing Evil** (l'Hôte ajoute un dé Omen au Check), **Risky Check** (affiché sur la carte de chat ; l'Hôte annonce la conséquence d'un échec) et **Check sans danger** (Harmless).
 - Les Flaws obligatoires sont appliqués automatiquement : Aspect en Strain, et 3 Blessures ou plus (une source distincte).
 - Un objet intact donne un Edge, un objet cassé un Flaw.
 - Les dés sont tirés au hasard dans le sac commun, on garde les deux plus hauts ou les deux plus bas, et on compare au TN. Un dé Omen inférieur ou égal à l'Acte en cours inflige une Blessure (une seule par Check au maximum), ou une Strain sur un Check sans danger.
@@ -70,7 +70,7 @@ N'importe quel joueur peut tirer des dés, même si l'Hôte n'est pas connecté.
 
 ## Laissé à l'Hôte
 
-Ces règles relèvent de la narration et ne sont pas automatisées : **Sacrifice héroïque** (Valiant Sacrifice), **Checks risqués** (Strain, perte d'un objet ou d'un Perk en cas d'échec), le retrait gratuit d'une Strain pour les groupes de 3, le Temps emprunté (Borrowed Time) et les Esprits persistants (Lingering Spirits).
+Ces règles relèvent de la narration et ne sont pas automatisées : les conséquences d'un **Risky Check** raté (Strain, perte d'un objet ou d'un Perk), le retrait gratuit d'une Strain pour les groupes de 3, le Temps emprunté (Borrowed Time) et les Esprits persistants (Lingering Spirits).
 
 ## Limites connues
 

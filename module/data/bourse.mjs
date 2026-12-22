@@ -18,19 +18,7 @@ export class Omens13BourseData extends foundry.abstract.TypeDataModel {
       currentAct: new fields.NumberField({ required: true, integer: true, min: 0, max: 3, initial: 0 }),
       // IDs des personnages qui jouent cette histoire (choisis par l'Hôte) : seuls
       // eux apparaissent dans le suivi des Blessures du Dice Bag.
-      participants: new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] }),
-      // Journal libre (facultatif) pour que l'Hôte note l'état de la scène.
-      note: new fields.StringField({ required: false, blank: true, initial: "" })
+      participants: new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] })
     };
-  }
-
-  /**
-   * Nombre de dés Omen encore en réserve devant l'Hôte, jamais entrés en jeu.
-   * = Total (13) - ceux dans le sac - ceux placés en Blessure devant les personnages.
-   * Calculé dynamiquement par le HUD (nécessite de connaître les Acteurs "character"),
-   * donc non stocké ici pour éviter toute désynchronisation.
-   */
-  static computeReserve(omenInBag, totalWoundsAcrossCharacters) {
-    return Math.max(0, TOTAL_OMEN_DICE - omenInBag - totalWoundsAcrossCharacters);
   }
 }

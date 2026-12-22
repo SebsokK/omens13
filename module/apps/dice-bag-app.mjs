@@ -10,6 +10,7 @@ import {
   resetCharacter,
   startNewStory,
   cheatDeathBlocker,
+  omenReserve,
   getOrCreateBourse,
   getBourseSync
 } from "../dice/bourse-engine.mjs";
@@ -98,10 +99,7 @@ export class Omens13DiceBagApp extends HandlebarsApplicationMixin(ApplicationV2)
         showDiceRow: !a.system.outOfStory && (a.system.wounds.value > 0 || a.system.cheatDeath.usedThisStory)
       }));
 
-    // Les Blessures de TOUS les personnages comptent, même ceux qui ne sont pas
-    // affichés : un dé posé devant quelqu'un n'est ni dans le sac ni en Réserve.
-    const totalWounds = allCharacters.reduce((sum, a) => sum + a.system.wounds.value, 0);
-    const reserve = Math.max(0, TOTAL_OMEN_DICE - system.omenInBag - totalWounds);
+    const reserve = omenReserve(bourse);
 
     context.system = system;
     context.isGM = game.user.isGM;

@@ -31,6 +31,7 @@ export async function postCheckCard(result) {
       omens13: {
         checkResult: {
           outcome: result.outcome,
+          risky: result.risky,
           total: result.total,
           effectiveTn: result.effectiveTn,
           woundApplied: result.woundApplied,

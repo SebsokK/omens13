@@ -109,6 +109,8 @@ async function rollDice(types) {
  * @param {number} [params.facingEvilOmen=0]  Dés Omen ajoutés directement par l'Hôte comme Flaw (Facing Evil, p.8).
  * @param {boolean} [params.harmless=false]   Check sans risque réel (p.11/23) : un Omen Die qui toucherait
  *   ne donne pas de Blessure, mais une Strain à la place, et le dé retourne au sac.
+ * @param {boolean} [params.risky=false]      Check risqué (p.10/22) : simple mention sur la carte de chat,
+ *   l'Hôte annonce lui-même la conséquence d'un échec.
  * @param {(dice: {type: string, source: string}[]) => Promise<boolean>} [params.askSacrifice]
  *   Appelée après le tirage et avant le lancer quand un Sacrifice héroïque est possible
  *   (voir canSacrifice()) ; renvoie true si le joueur se sacrifie.
@@ -125,14 +127,19 @@ export async function performCheck({
   flaws = 0,
   facingEvilOmen = 0,
   harmless = false,
+  risky = false,
   askSacrifice
 } = {}) {
   const bourse = await getOrCreateBourse();
   if (!bourse) return null;
 
-  // 1. Neutralisation Edge/Flaw (p.8), plafonnée à 2 de chaque côté.
+  // Un Omen forcé vient de la Réserve de l'Hôte : impossible si elle est vide.
+  facingEvilOmen = Math.clamp(facingEvilOmen, 0, Math.min(2, omenReserve(bourse)));
+
+  // 1. Neutralisation Edge/Flaw (p.8) : 2 au maximum de chaque côté, le Flaw de
+  //    Facing Evil compris.
   edges = Math.clamp(edges, 0, 2);
-  const totalFlawSources = Math.max(0, Math.min(2, flaws)) + Math.max(0, facingEvilOmen);
+  const totalFlawSources = Math.clamp(flaws + facingEvilOmen, 0, 2);
   let net = edges - totalFlawSources;
   net = Math.max(-2, Math.min(2, net));
   const netEdges = Math.max(0, net);
@@ -152,7 +159,7 @@ export async function performCheck({
   //    et permettait à un joueur de neutraliser un Omen forcé par l'Hôte.
   //    `totalDiceNeeded` (calculé plus haut) reste toujours >= forcedOmenUsed
   //    puisqu'il vaut au minimum 2 et que forcedOmenUsed est plafonné à 2.
-  const forcedOmenUsed = Math.min(2, Math.max(0, facingEvilOmen));
+  const forcedOmenUsed = facingEvilOmen;
   const remainingToDraw = totalDiceNeeded - forcedOmenUsed;
 
   const bourseSystem = bourse.system;
@@ -195,7 +202,7 @@ export async function performCheck({
   let strainFromHarmless = false;
   let woundDie = null;
   // 41e itération : n'est mis à `true` QUE si ce Check précis vient réellement
-  // d'ajouter une Blessure (voir plus bas, `next !== current`) ET que le
+  // d'ajouter une Blessure (voir plus bas, `isWounded`) ET que le
   // tirage contenait au moins un dé Safe parmi TOUS les dés tirés (pas
   // seulement les 2 utilisés pour le résultat) — condition exacte du livret
   // (p.9, Cheat Death) : "if their roll did not include any Safe Dice". Utilisé
@@ -214,55 +221,26 @@ export async function performCheck({
     }
   }
 
-  // 5. Application de la Blessure (39e itération : entièrement réécrite).
-  //    Bug corrigé — deux causes distinctes pouvaient faire "apparaître" ou
-  //    "disparaître" un dé Omen par rapport au total physique de TOTAL_OMEN_DICE :
-  //
-  //    (a) Le prélèvement dans la Bourse (sac ou Réserve) avait lieu AVANT la
-  //        vérification du plafond de Blessures (deathThreshold). Si le personnage
-  //        était déjà au maximum, le dé sortait quand même du sac alors qu'aucune
-  //        Blessure n'était enregistrée en face : le dé disparaissait purement et
-  //        simplement, ce qui fait mécaniquement "apparaître" un dé de Réserve en
-  //        trop (la Réserve dérivée = TOTAL - sac - Blessures augmente alors que
-  //        rien ne le justifie). Corrigé en ne touchant à la Bourse QUE si la
-  //        Blessure est réellement appliquée (`next !== current`).
-  //    (b) Un dé Omen forcé par l'Hôte (Facing Evil, source "reserve" — vient de
-  //        la Réserve, pas du sac) qui causait une Blessure ne décrémentait RIEN
-  //        du tout : exactement le bug corrigé en 31e itération pour l'ajustement
-  //        manuel (adjustWound()), mais jamais reporté ici. Si la Réserve dérivée
-  //        était déjà à 0 au moment de cette Blessure, elle passait mathématiquement
-  //        en négatif mais restait clampée à 0 à l'affichage — un dé Omen semblait
-  //        alors sortir de nulle part côté sac/Blessures. Corrigé en reproduisant
-  //        ici la même logique que adjustWound() : si la Réserve n'a plus rien à
-  //        donner, le dé manquant est prélevé directement dans le sac.
-  //    Un dé de Blessure venant du sac (source "bag"), lui, n'a jamais eu ce
-  //    problème : le sac et les Blessures varient d'exactement +1/-1 en miroir,
-  //    la Réserve dérivée ne bouge donc jamais dans ce cas (vérifié algébriquement).
-  if (woundApplied) {
-    const current = actor.system.wounds.value;
-    const max = actor.system.wounds.deathThreshold;
-    const next = Math.min(max, current + 1);
+  // 5. Mouvements de dés. Tous les dés du Check vont dans le sac (p.7-8), y
+  //    compris un Omen forcé par l'Hôte (Facing Evil), qui quitte alors la
+  //    Réserve pour de bon ; seul le dé Omen d'une Blessure réellement appliquée
+  //    reste devant le personnage. Les dés tirés du sac n'en sont jamais sortis
+  //    (drawFromBag() est virtuel). La Réserve étant dérivée (voir
+  //    omenReserve()), le total de dés Omen reste toujours à TOTAL_OMEN_DICE.
+  //    Le sac est relu ici : il a pu changer depuis le tirage (fenêtre de
+  //    Sacrifice héroïque restée ouverte, autre joueur...).
+  const currentWounds = actor.system.wounds.value;
+  const nextWounds = woundApplied ? Math.min(actor.system.wounds.deathThreshold, currentWounds + 1) : currentWounds;
+  const isWounded = nextWounds !== currentWounds;
+  const bagChange = forcedOmenUsed - (isWounded ? 1 : 0);
+  if (bagChange !== 0) {
+    await bourse.update({ "system.omenInBag": Math.clamp(bourse.system.omenInBag + bagChange, 0, TOTAL_OMEN_DICE) });
+  }
 
-    if (next !== current) {
-      if (woundDie.source === "bag") {
-        // Les autres dés tirés (hors celui devenu Blessure) retournent déjà
-        // implicitement au sac : le compteur n'a jamais été modifié à leur sujet
-        // (drawFromBag() est un tirage purement virtuel, non persisté).
-        await bourse.update({ "system.omenInBag": Math.max(0, bourseSystem.omenInBag - 1) });
-      } else if (woundDie.source === "reserve") {
-        const totalWoundsBefore = game.actors
-          .filter(a => a.type === "character")
-          .reduce((sum, a) => sum + (a.id === actor.id ? current : a.system.wounds.value), 0);
-        const reserveBefore = Math.max(0, TOTAL_OMEN_DICE - bourseSystem.omenInBag - totalWoundsBefore);
-        if (reserveBefore <= 0) {
-          await bourse.update({ "system.omenInBag": Math.max(0, bourseSystem.omenInBag - 1) });
-        }
-      }
-      await actor.update({ "system.wounds.value": next });
-
-      // 41e itération, voir déclaration de cheatDeathEligible plus haut.
-      cheatDeathEligible = dice.some(d => d.type === "safe");
-    }
+  if (isWounded) {
+    await actor.update({ "system.wounds.value": nextWounds });
+    // 41e itération, voir déclaration de cheatDeathEligible plus haut.
+    cheatDeathEligible = dice.some(d => d.type === "safe");
   } else if (strainFromHarmless && aspectPath) {
     // Check sans danger (p.11) : Strain sur l'Aspect testé à la place de la
     // Blessure ; le dé Omen n'a jamais quitté le sac. L'Hôte peut la retirer en
@@ -283,6 +261,7 @@ export async function performCheck({
     netEdges,
     netFlaws,
     harmless,
+    risky,
     dice,
     used,
     total,
@@ -299,6 +278,18 @@ export async function performCheck({
 /* -------------------------------------------- */
 /*  Actions annexes sur la Bourse                */
 /* -------------------------------------------- */
+
+/**
+ * Dés Omen encore en Réserve devant l'Hôte. Valeur dérivée, jamais stockée :
+ * le total moins le sac et les Blessures de TOUS les personnages, même ceux qui
+ * ne jouent pas cette histoire.
+ */
+export function omenReserve(bourse) {
+  const totalWounds = game.actors
+    .filter(a => a.type === "character")
+    .reduce((sum, a) => sum + a.system.wounds.value, 0);
+  return Math.max(0, TOTAL_OMEN_DICE - bourse.system.omenInBag - totalWounds);
+}
 
 /** L'Hôte ajoute un dé Omen depuis sa réserve directement dans le sac (p.8, "Story"). */
 export async function addOmenToBag(bourse, count = 1) {
@@ -367,7 +358,7 @@ export async function cheatDeath(actor, bourse) {
  * 30e→31e itération). Le total de dés Omen (Réserve + Sac + Blessures de tous les
  * personnages) est physiquement plafonné à `TOTAL_OMEN_DICE` (13) — la Réserve
  * affichée n'est qu'une valeur DÉRIVÉE (`TOTAL_OMEN_DICE - omenInBag - totalWounds`,
- * voir `_prepareContext` de `dice-bag-app.mjs`), jamais stockée. Ajouter une
+ * voir omenReserve()), jamais stockée. Ajouter une
  * Blessure sans jamais toucher au sac laissait ce total dépasser 13 dès que la
  * Réserve dérivée était déjà à 0 : la formule devenait négative mais restait
  * clampée à 0 à l'affichage (`Math.max(0, ...)`), donnant l'impression qu'un dé
@@ -386,10 +377,7 @@ export async function adjustWound(actor, bourse, delta) {
   if (next === current) return false;
 
   if (next > current) {
-    const totalWoundsBefore = game.actors
-      .filter(a => a.type === "character")
-      .reduce((sum, a) => sum + (a.id === actor.id ? current : a.system.wounds.value), 0);
-    let reserve = Math.max(0, TOTAL_OMEN_DICE - bourse.system.omenInBag - totalWoundsBefore);
+    let reserve = omenReserve(bourse);
     let omenInBag = bourse.system.omenInBag;
     for (let w = current; w < next; w++) {
       if (reserve > 0) reserve -= 1;

@@ -1,4 +1,5 @@
 import { DIFFICULTIES } from "../helpers/constants.mjs";
+import { getBourseSync, omenReserve } from "../dice/bourse-engine.mjs";
 
 const { escapeHTML } = foundry.utils;
 
@@ -9,8 +10,8 @@ function segmented(name, values, value = 0) {
 }
 
 /** Interrupteur (case à cocher affichée comme un bouton), avec une info-bulle. */
-function toggle(name, label, icon, hint) {
-  return `<label class="toggle-pill" title="${escapeHTML(hint)}"><input type="checkbox" name="${name}" /><i class="${icon}"></i> ${label}</label>`;
+function toggle(name, label, icon, hint, disabled = false) {
+  return `<label class="toggle-pill" title="${escapeHTML(hint)}"><input type="checkbox" name="${name}" ${disabled ? "disabled" : ""} /><i class="${icon}"></i> ${label}</label>`;
 }
 
 /** Sélectionne une valeur d'un sélecteur à boutons. */
@@ -22,7 +23,8 @@ function setSegmented(group, value) {
 /**
  * Boîte de dialogue de préparation d'un Check : Aspect, difficulté, objet
  * utilisé, Edges et Flaws (boutons 0/1/2), Facing Evil (l'Hôte ajoute un dé
- * Omen au Check, p.8) et Harmless (interrupteurs).
+ * Omen au Check, p.8 ; impossible si sa Réserve est vide), Risky et Harmless
+ * (interrupteurs, ces deux derniers s'excluent).
  *
  * Flaws obligatoires (p.9) : un Aspect Strained impose 1 Flaw, et 3 Blessures
  * ou plus en imposent un autre, d'une source distincte — le minimum du champ
@@ -66,6 +68,9 @@ export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearI
     }))
     .join("");
 
+  const bourse = getBourseSync();
+  const reserveEmpty = !!bourse && omenReserve(bourse) <= 0;
+
   const content = `
     <div class="omens13 check-dialog">
       <div class="form-group">
@@ -92,7 +97,8 @@ export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearI
         ${segmented("flaws", [0, 1, 2])}
       </div>
       <div class="toggles">
-        ${toggle("facingEvilOmen", loc("OMENS13.CheckDialog.FacingEvil"), "fa-solid fa-skull", loc("OMENS13.CheckDialog.FacingEvilHint"))}
+        ${toggle("facingEvilOmen", loc("OMENS13.CheckDialog.FacingEvil"), "fa-solid fa-skull", loc(reserveEmpty ? "OMENS13.CheckDialog.FacingEvilNoReserve" : "OMENS13.CheckDialog.FacingEvilHint"), reserveEmpty)}
+        ${toggle("risky", loc("OMENS13.CheckDialog.Risky"), "fa-solid fa-triangle-exclamation", loc("OMENS13.CheckDialog.RiskyHint"))}
         ${toggle("harmless", loc("OMENS13.CheckDialog.Harmless"), "fa-solid fa-shield-heart", loc("OMENS13.CheckDialog.HarmlessHint"))}
       </div>
     </div>
@@ -114,12 +120,16 @@ export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearI
     // (rendus par DialogV2 hors du contenu) prennent aussi le thème.
     classes: ["omens13"],
     window: { title },
-    position: { width: 440 },
+    position: { width: 480 },
     content,
     render: (event, dialog) => {
       const form = dialog.element.querySelector("form");
       syncAspect(form);
       form.elements.aspectPath.addEventListener("change", () => syncAspect(form));
+      // Un Check ne peut pas être à la fois risqué et sans danger.
+      const { risky, harmless } = form.elements;
+      risky.addEventListener("change", () => { if (risky.checked) harmless.checked = false; });
+      harmless.addEventListener("change", () => { if (harmless.checked) risky.checked = false; });
       form.addEventListener("click", event => {
         const button = event.target.closest(".segmented button");
         if (button && !button.disabled) setSegmented(button.closest(".segmented"), Number(button.dataset.value));
@@ -140,7 +150,8 @@ export async function promptCheckOptions({ aspects, aspectPath, gear = [], gearI
             edges: Number(data.edges) || 0,
             flaws: Number(data.flaws) || 0,
             facingEvilOmen: data.facingEvilOmen ? 1 : 0,
-            harmless: !!data.harmless
+            harmless: !!data.harmless,
+            risky: !!data.risky
           };
         }
       },

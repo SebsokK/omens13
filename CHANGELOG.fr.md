@@ -2,6 +2,14 @@
 
 *[Read in English](CHANGELOG.md)*
 
+## 0.3.1
+
+- **Risky Check** (p.10) : nouvel interrupteur dans la fenêtre de Check, affiché **Risky** sur la carte de chat. L'Hôte annonce lui-même la conséquence d'un échec. Un Check ne peut pas être à la fois risqué et sans danger.
+- **Facing Evil** (p.8) : le dé Omen ajouté par l'Hôte va maintenant dans le sac après le Check, sauf s'il devient une Blessure (il retournait dans la Réserve). Il ne peut plus être ajouté quand la Réserve est vide, et compte dans le maximum de 2 Flaws.
+- **Dice Bag** : un changement du sac pendant qu'un joueur réfléchit à un Sacrifice héroïque n'est plus écrasé par son Check.
+- **Équipement** : le menu du clic droit prend en charge Foundry V13 en plus de la V14.
+- **Fenêtre des Aspects de l'Histoire** : reprend le thème du système.
+
 ## 0.3.0
 
 - **Fiche de PNJ** : nouveau type d'Acteur PNJ, surtout pour poser un token avec un portrait. Portrait (même taille que celui de la fiche de personnage, repris pour le token tant qu'il n'a pas été personnalisé), nom, rôle, objectif et un bloc de Notes sur toute la page. Les PNJ n'apparaissent pas dans le Dice Bag.

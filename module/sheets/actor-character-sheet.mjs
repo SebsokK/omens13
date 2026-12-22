@@ -166,47 +166,57 @@ export class Omens13CharacterSheet extends HandlebarsApplicationMixin(ActorSheet
   #createGearContextMenu() {
     const indexOf = target => Number(target.dataset.index);
     const gearAt = target => this.actor.system.gear[indexOf(target)];
-    new foundry.applications.ux.ContextMenu(this.element, ".gear-tag", [
+    const entries = [
       {
         label: "OMENS13.Sheet.GearUse",
         icon: "fa-solid fa-dice",
-        onClick: (event, target) => this.#rollCheck({ gearIndex: indexOf(target) })
+        onClick: target => this.#rollCheck({ gearIndex: indexOf(target) })
       },
       {
         label: "OMENS13.Sheet.GearRename",
         icon: "fa-solid fa-pen",
-        onClick: (event, target) => this.#renameGear(indexOf(target))
+        onClick: target => this.#renameGear(indexOf(target))
       },
       {
         label: "OMENS13.Sheet.GearBreak",
         icon: "fa-solid fa-heart-crack",
         visible: target => !gearAt(target)?.broken,
-        onClick: (event, target) => this.#updateGear(gear => { gear[indexOf(target)].broken = true; })
+        onClick: target => this.#updateGear(gear => { gear[indexOf(target)].broken = true; })
       },
       {
         label: "OMENS13.Sheet.GearRepair",
         icon: "fa-solid fa-screwdriver-wrench",
         visible: target => !!gearAt(target)?.broken,
-        onClick: (event, target) => this.#updateGear(gear => { gear[indexOf(target)].broken = false; })
+        onClick: target => this.#updateGear(gear => { gear[indexOf(target)].broken = false; })
       },
       {
         label: "OMENS13.Sheet.GearHide",
         icon: "fa-solid fa-eye-slash",
         visible: target => !gearAt(target)?.hidden,
-        onClick: (event, target) => this.#updateGear(gear => { gear[indexOf(target)].hidden = true; })
+        onClick: target => this.#updateGear(gear => { gear[indexOf(target)].hidden = true; })
       },
       {
         label: "OMENS13.Sheet.GearShow",
         icon: "fa-solid fa-eye",
         visible: target => !!gearAt(target)?.hidden,
-        onClick: (event, target) => this.#updateGear(gear => { gear[indexOf(target)].hidden = false; })
+        onClick: target => this.#updateGear(gear => { gear[indexOf(target)].hidden = false; })
       },
       {
         label: "OMENS13.Sheet.GearDelete",
         icon: "fa-solid fa-trash",
-        onClick: (event, target) => this.#updateGear(gear => { gear.splice(indexOf(target), 1); })
+        onClick: target => this.#updateGear(gear => { gear.splice(indexOf(target), 1); })
       }
-    ], { jQuery: false, fixed: true });
+    ].map(({ label, icon, visible = () => true, onClick }) => ({
+      // Foundry V14 lit label/visible/onClick, la V13 name/condition/callback.
+      label,
+      name: label,
+      icon: `<i class="${icon}"></i>`,
+      visible,
+      condition: visible,
+      onClick: (event, target) => onClick(target),
+      callback: target => onClick(target)
+    }));
+    new foundry.applications.ux.ContextMenu(this.element, ".gear-tag", entries, { jQuery: false, fixed: true });
   }
 
   /**

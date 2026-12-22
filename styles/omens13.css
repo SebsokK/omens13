@@ -1556,6 +1556,13 @@
   border: 1px solid var(--o13-border);
 }
 
+.omens13.chat-card .mod.risky {
+  border-color: var(--o13-danger);
+  color: var(--o13-danger);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
 .omens13.chat-card .mod.gear.broken {
   color: var(--o13-text-muted);
   text-decoration: line-through;
@@ -1874,6 +1881,7 @@
 
 .omens13 .check-dialog .toggles {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5em;
   margin-top: 0.2em;
 }
@@ -1896,6 +1904,16 @@
   cursor: pointer;
   user-select: none;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.omens13 .check-dialog .toggles .toggle-pill {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.omens13 .toggle-pill:has(input:disabled) {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .omens13 .toggle-pill input {

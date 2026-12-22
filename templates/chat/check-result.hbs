@@ -27,8 +27,9 @@
       <span class="outcome-label">{{localize (concat "OMENS13.Outcome." outcome)}}</span>
     </div>
 
-    {{#if (or edges flaws facingEvilOmen gear)}}
+    {{#if (or risky edges flaws facingEvilOmen gear)}}
       <div class="modifiers-row">
+        {{#if risky}}<span class="mod risky"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "OMENS13.Chat.Risky"}}</span>{{/if}}
         {{#if edges}}<span class="mod edge">{{localize "OMENS13.Chat.Edges"}} {{edges}}</span>{{/if}}
         {{#if flaws}}<span class="mod flaw">{{localize "OMENS13.Chat.Flaws"}} {{flaws}}</span>{{/if}}
         {{#if gear}}<span class="mod gear {{#if gear.broken}}broken{{/if}}"><i class="fa-solid fa-toolbox"></i> {{gear.name}}</span>{{/if}}
