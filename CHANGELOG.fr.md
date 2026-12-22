@@ -2,6 +2,14 @@
 
 *[Read in English](CHANGELOG.md)*
 
+## 0.6.0
+
+- **Dossier d'enquête** : sur les fiches, le portrait devient une photo tenue par un trombone, et les Perks des bandes de papier déchiré (claires si le Perk est possédé, plus sombres sinon).
+- **Dice Bag** : le sac et son bouton flottant frémissent quand des dés Omen y entrent.
+- **Demandes de Check** : le bouton Demander reste grisé, avec un rappel, tant qu'aucun personnage n'est choisi. La fenêtre ne se ferme plus en perdant la saisie.
+- **Polices** : elles sont maintenant incluses dans le système ; elles marchent aussi hors ligne, et rien n'est demandé à Google.
+- **Textures de papier** : les fonds des fiches et des Notes utilisent de nouvelles textures faites pour le système.
+
 ## 0.5.0
 
 - **Taches de sang** : chaque Blessure laisse une tache de sang sur la fiche du personnage, toujours les mêmes pour un personnage donné. Elles disparaissent si la Blessure est retirée. Chaque joueur peut les désactiver dans les réglages du système.

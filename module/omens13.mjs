@@ -97,6 +97,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", async () => {
   refreshWoundThresholds();
   lastAct = getBourseSync()?.system.currentAct ?? null;
+  lastOmenInBag = getBourseSync()?.system.omenInBag ?? null;
 
   if (game.user.isGM) {
     await getOrCreateBourse();
@@ -286,6 +287,7 @@ Hooks.on("renderGamePause", () => patchPauseOverlay());
 Hooks.on("updateActor", (actor, changes) => {
   if (actor.type !== "character" && actor.type !== "bourse") return;
   if (actor.type === "bourse" && foundry.utils.hasProperty(changes, "system.currentAct")) onActChange(actor.system.currentAct);
+  if (actor.type === "bourse") onBagChange(actor.system.omenInBag);
   // Le seuil de mort de chaque personnage dépend des personnages choisis et de
   // ceux déjà morts (taille du groupe, p.27) : on le recalcule quand ça change.
   const groupChanged = foundry.utils.hasProperty(changes, "system.participants")
@@ -293,6 +295,20 @@ Hooks.on("updateActor", (actor, changes) => {
   if (groupChanged) refreshWoundThresholds();
   if (game.omens13.diceBagApp.rendered) game.omens13.diceBagApp.render();
 });
+
+/** Des dés Omen entrent dans le sac : le panneau et le bouton flottant frémissent. */
+let lastOmenInBag = null;
+function onBagChange(omenInBag) {
+  const previous = lastOmenInBag;
+  lastOmenInBag = omenInBag;
+  if (previous === null || omenInBag <= previous) return;
+  game.omens13.diceBagApp.stir(previous);
+  const icon = document.querySelector("#omens13-dice-bag-fab i");
+  if (!icon) return;
+  icon.classList.remove("stirred");
+  void icon.offsetWidth; // relance l'animation si elle était déjà en cours
+  icon.classList.add("stirred");
+}
 
 /**
  * Changement d'Acte : quand l'Hôte avance dans l'histoire, un écran de titre

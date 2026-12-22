@@ -136,6 +136,26 @@ export class Omens13DiceBagApp extends HandlebarsApplicationMixin(ApplicationV2)
     return context;
   }
 
+  /** Dernier ajout de dés Omen au sac : quand, et à partir de quelle pastille animer. */
+  #stirred = { at: 0, from: 0 };
+
+  /** Fait frémir le sac : des dés Omen viennent d'y entrer (voir le hook updateActor). */
+  stir(from) {
+    this.#stirred = { at: Date.now(), from };
+  }
+
+  _onRender(context, options) {
+    super._onRender(context, options);
+    // Un Check redessine le panneau plusieurs fois de suite : l'animation reprend
+    // là où elle en était au lieu de repartir ou de s'arrêter.
+    const age = Date.now() - this.#stirred.at;
+    const box = this.element.querySelector(".dice-bag-box");
+    if (!box || age > 1500) return;
+    box.style.setProperty("--stir-age", `${age}ms`);
+    box.classList.add("stirred");
+    box.querySelectorAll(".pip.omen").forEach((pip, i) => pip.classList.toggle("fresh", i >= this.#stirred.from));
+  }
+
   /** Ouvre le panneau s'il est fermé, le ferme sinon. */
   toggle() {
     if (this.rendered) this.close();

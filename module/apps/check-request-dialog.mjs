@@ -1,6 +1,24 @@
 import { CORE_ASPECT_KEYS, DIFFICULTIES } from "../helpers/constants.mjs";
 import { activateCheckForm, checkToggles, segmented } from "./check-dialog.mjs";
 
+/** "Demander" reste grisé, avec un rappel, tant qu'aucun personnage n'est coché. */
+function requireTarget(form) {
+  const send = form.querySelector("button[data-action=send]");
+  const reminder = form.querySelector(".no-target");
+  const update = () => {
+    const missing = !form.querySelector("input[name=target]:checked");
+    send.disabled = missing;
+    reminder.classList.toggle("shown", missing);
+  };
+  form.addEventListener("change", update);
+  // Bouton principal grisé : Entrée activerait le suivant (Annuler) et ferait
+  // perdre toute la saisie. Sur un bouton, elle garde son effet normal.
+  form.addEventListener("keydown", event => {
+    if (event.key === "Enter" && send.disabled && !event.target.closest("button")) event.preventDefault();
+  });
+  update();
+}
+
 /**
  * Fenêtre de l'Hôte pour demander un Check : personnages, Aspect, difficulté,
  * Edges et Flaws de la situation, Facing Evil, Risky et Harmless.
@@ -37,7 +55,10 @@ export async function promptCheckRequest(characters) {
 
   const content = `
     <div class="omens13 check-dialog check-request-dialog">
-      <div class="request-targets">${rows}</div>
+      <div class="request-targets">
+        ${rows}
+        <p class="no-target"><i class="fa-solid fa-triangle-exclamation"></i> ${loc("OMENS13.Request.NoTarget")}</p>
+      </div>
       <div class="form-group">
         <label>${loc("OMENS13.CheckDialog.Aspect")}</label>
         <select name="aspect">
@@ -66,7 +87,11 @@ export async function promptCheckRequest(characters) {
     window: { title: loc("OMENS13.Request.Title") },
     position: { width: 480 },
     content,
-    render: (event, dialog) => activateCheckForm(dialog.element.querySelector("form")),
+    render: (event, dialog) => {
+      const form = dialog.element.querySelector("form");
+      activateCheckForm(form);
+      requireTarget(form);
+    },
     buttons: [
       {
         action: "send",
@@ -93,10 +118,5 @@ export async function promptCheckRequest(characters) {
     ],
     rejectClose: false
   });
-  if (!result?.targets) return null;
-  if (!result.targets.length) {
-    ui.notifications.warn(loc("OMENS13.Request.NoTarget"));
-    return null;
-  }
-  return result;
+  return result?.targets?.length ? result : null;
 }

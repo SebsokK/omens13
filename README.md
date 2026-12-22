@@ -76,7 +76,7 @@ These rules are narrative calls and are not automated: the consequences of a fai
 
 ## Known limitations
 
-- Fonts are loaded from Google Fonts: offline, Foundry falls back to system fonts.
+- Fonts (Epilogue, Libre Caslon Text, JetBrains Mono) are bundled with the system, under the SIL Open Font License (see `assets/fonts`).
 - If a player can't see a character in the Dice Bag, give them at least Observer permission on it.
 
 ## Changelog

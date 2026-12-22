@@ -2,6 +2,14 @@
 
 *[Lire en français](CHANGELOG.fr.md)*
 
+## 0.6.0
+
+- **Investigation file**: on the sheets, the portrait is now a photo held by a paperclip, and Perks are strips of torn paper (light when owned, darker otherwise).
+- **Dice Bag**: the bag and its floating button shake when Omen Dice go into it.
+- **Check requests**: the Request button stays disabled, with a reminder, until a character is chosen. The window no longer closes and loses what was entered.
+- **Fonts**: now bundled with the system, so they also work offline and nothing is requested from Google.
+- **Paper textures**: the sheet and Notes backgrounds use new textures made for the system.
+
 ## 0.5.0
 
 - **Blood stains**: each Wound leaves a blood stain on the character's sheet, always the same ones for a given character. They disappear if the Wound is removed. Each player can turn them off in the system settings.

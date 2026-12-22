@@ -1,6 +1,8 @@
 <div class="omens13 npc-sheet">
   <header class="npc-sheet-header">
-    <img class="portrait" src="{{actor.img}}" data-action="editImage" data-edit="img" alt="{{actor.name}}" />
+    <div class="portrait-wrap">
+      <img class="portrait" src="{{actor.img}}" data-action="editImage" data-edit="img" alt="{{actor.name}}" />
+    </div>
     <div class="npc-sheet-fields">
       <input type="text" name="name" value="{{actor.name}}" placeholder="{{localize 'OMENS13.Sheet.Name'}}" class="name-input" />
       <input type="text" name="system.role" value="{{system.role}}" placeholder="{{localize 'OMENS13.Npc.RolePlaceholder'}}" class="traits-input" />

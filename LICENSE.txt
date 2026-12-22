@@ -4,3 +4,6 @@ Le code (JavaScript, CSS, HBS, JSON) est fourni tel quel et peut être librement
 "13 Omens" est une propriété de Paizo Inc. Ce système ne contient aucun texte de règle protégé au-delà de ce qui
 est strictement nécessaire à l'implémentation de la mécanique de jeu (constantes numériques, tables de TN, etc.),
 et n'est ni affilié à, ni approuvé par Paizo Inc.
+
+Les polices du dossier assets/fonts (Epilogue, Libre Caslon Text, JetBrains Mono) sont distribuées par leurs auteurs
+sous licence SIL Open Font License 1.1, dont le texte est fourni dans le même dossier.

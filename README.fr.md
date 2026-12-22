@@ -76,7 +76,7 @@ Ces règles relèvent de la narration et ne sont pas automatisées : les conséq
 
 ## Limites connues
 
-- Les polices sont chargées depuis Google Fonts : hors ligne, Foundry utilise les polices du système.
+- Les polices (Epilogue, Libre Caslon Text, JetBrains Mono) sont incluses dans le système, sous licence SIL Open Font License (voir `assets/fonts`).
 - Si un joueur ne voit pas un personnage dans le Dice Bag, donnez-lui au moins la permission Observateur sur ce personnage.
 
 ## Journal des modifications
