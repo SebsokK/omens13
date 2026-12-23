@@ -2,6 +2,10 @@
 
 *[Lire en français](CHANGELOG.fr.md)*
 
+## 0.6.1
+
+- **Tokens**: new characters and NPCs are created with "Link Actor Data" checked, so a token shares its Wounds with the actor's sheet and the Dice Bag. Existing actors are not changed.
+
 ## 0.6.0
 
 - **Investigation file**: on the sheets, the portrait is now a photo held by a paperclip, and Perks are strips of torn paper (light when owned, darker otherwise).

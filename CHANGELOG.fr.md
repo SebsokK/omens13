@@ -2,6 +2,10 @@
 
 *[Read in English](CHANGELOG.md)*
 
+## 0.6.1
+
+- **Tokens** : les nouveaux personnages et PNJ sont créés avec « Link Actor Data » coché ; un token partage donc ses Blessures avec la fiche de l'Acteur et le Dice Bag. Les Acteurs existants ne sont pas modifiés.
+
 ## 0.6.0
 
 - **Dossier d'enquête** : sur les fiches, le portrait devient une photo tenue par un trombone, et les Perks des bandes de papier déchiré (claires si le Perk est possédé, plus sombres sinon).
